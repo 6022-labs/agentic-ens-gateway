@@ -4,6 +4,7 @@ import (
 	"context"
 
 	ens_gateway_interfaces "github.com/6022-labs/agentic-ens-gateway/src/ens_gateway/services/interfaces"
+	"github.com/6022-labs/agentic-ens-gateway/src/ens_gateway_redis/clients"
 	"github.com/6022-labs/agentic-ens-gateway/src/ens_gateway_redis/metrics"
 	metrics_interfaces "github.com/6022-labs/agentic-ens-gateway/src/ens_gateway_redis/metrics/interfaces"
 	redis_services "github.com/6022-labs/agentic-ens-gateway/src/ens_gateway_redis/services"
@@ -33,11 +34,7 @@ func AddEnsGatewayRedisConfiguration(container *dig.Container) {
 	}
 
 	if err := container.Provide(func(redisSettings *settings.RedisSettings, logger *zap.Logger) *redis.Client {
-		client := redis.NewClient(&redis.Options{
-			Addr:     redisSettings.Host,
-			Password: redisSettings.Password,
-			DB:       int(redisSettings.DB),
-		})
+		client := clients.NewRedisClient(redisSettings)
 
 		if _, err := client.Ping(context.Background()).Result(); err != nil {
 			logger.Fatal("Error connecting to Redis: ", zap.Error(err))
